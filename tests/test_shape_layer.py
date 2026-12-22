@@ -63,10 +63,8 @@ class ShapeLayerTest(unittest.TestCase):
     def drawn(self, layer):
         return [str(shape) for shape in self.cell.shapes(layer.number).each()]
 
-    def for_each_kind(self, check, skip=()):
+    def for_each_kind(self, check):
         for kind, make in self.makers.items():
-            if kind in skip:
-                continue
             with self.subTest(kind=kind):
                 shape = make()
                 try:
@@ -95,8 +93,7 @@ class ShapeLayerTest(unittest.TestCase):
             self.assertEqual(self.drawn(self.old), before)
             self.assertEqual(self.drawn(self.new), before)
 
-        # Ellipse.clone() raises NameError, whatever the layer.
-        self.for_each_kind(check, skip=('ellipse',))
+        self.for_each_kind(check)
 
     def test_moved_shape_can_be_transformed_and_destroyed(self):
         def check(shape):
@@ -109,6 +106,29 @@ class ShapeLayerTest(unittest.TestCase):
             self.assertEqual(self.drawn(self.new), [])
 
         self.for_each_kind(check)
+
+    def test_copy_of_a_moved_shape_is_drawn_where_the_shape_is(self):
+        def check(shape):
+            shape.moveBy(1.0, 2.0)
+            shape.transform(Transform(0.5, 0.25))
+            before = self.drawn(self.old)
+            copy = shape.clone()
+            self.assertEqual(self.drawn(self.old), before * 2)
+            copy.destroy()
+            self.assertEqual(self.drawn(self.old), before)
+
+        self.for_each_kind(check)
+
+    def test_copy_of_a_group_copies_its_shapes(self):
+        group = Grouping('group')
+        group.add([Rect(self.old, Box(0, 0, 1, 1)), Ellipse(self.old, Box(5, 5, 6, 6))])
+        before = self.drawn(self.old)
+        copy = group.clone()
+        self.assertEqual(len(copy.getComps()), 2)
+        self.assertCountEqual(self.drawn(self.old), before * 2)
+        copy.destroy()
+        self.assertCountEqual(self.drawn(self.old), before)
+        self.assertEqual(len(group.getComps()), 2)
 
     def test_same_layer_changes_nothing(self):
         def check(shape):

@@ -54,9 +54,7 @@ class Ellipse(Shape):
             region.insert(self._polygon.to_itype(Tech.get(Tech.techInUse).dataBaseUnits))
 
     def clone(self, nameMap : NameMapper = NameMapper(), netMap : NameMapper = NameMapper()):
-        poly = copy.deepcopy(self)
-        poly.__internalInit(poly.getLayer())
-        return poly
+        return Ellipse(self._layer, self._polygon.bbox())
 
     def destroy(self):
         if not self._polygon._destroyed():
