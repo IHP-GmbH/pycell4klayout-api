@@ -113,7 +113,14 @@ class Shape(PhysicalComponent):
     @layer.setter
     def layer(self, value):
         """
-        Sets the layer of this shape
+        Sets the layer of this shape and moves the drawn shape to it
 
         """
         self._layer = value
+        if self._shape is None or self._shape.layer == value.number:
+            return
+
+        cell = Shape.getCell()
+        shape = cell.shapes(value.number).insert(self._shape)
+        cell.shapes(self._shape.layer).erase(self._shape)
+        self.set_shape(shape)
