@@ -119,6 +119,13 @@ class ShapeLayerTest(unittest.TestCase):
 
         self.for_each_kind(check)
 
+    def test_bounding_box_follows_an_ellipse(self):
+        ellipse = Ellipse(self.old, Box(0, 0, 3, 4))
+        ellipse.moveBy(1.0, 2.0)
+        self.assertEqual(str(ellipse.getBBox().box), str(pya.DBox(1, 2, 4, 6)))
+        ellipse.transform(Transform(0.5, 0.25))
+        self.assertEqual(str(ellipse.getBBox().box), str(pya.DBox(1.5, 2.25, 4.5, 6.25)))
+
     def test_copy_of_a_group_copies_its_shapes(self):
         group = Grouping('group')
         group.add([Rect(self.old, Box(0, 0, 1, 1)), Ellipse(self.old, Box(5, 5, 6, 6))])
