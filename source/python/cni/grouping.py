@@ -32,7 +32,7 @@ class Grouping(PhysicalComponent):
         self._components = []
 
         if components is not None:
-            self._components.add(components)
+            self.add(components)
 
     def __iter__(self):
         return self._components.__iter__()
