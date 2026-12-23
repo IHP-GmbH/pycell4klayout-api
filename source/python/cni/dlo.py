@@ -224,25 +224,30 @@ class PCellWrapper(pya.PCellDeclaration):
         if os.path.exists(callbacksDefPath):
             try:
                 with open(callbacksDefPath, "r") as callbackFile:
+                    parameters = {}
                     jsData = json.load(callbackFile)
 
                     modules = jsData["moduleList"]
                     for module in modules:
+                        if module.startswith("__"):
+                            continue
+
                         modulePath = os.path.join(PCellWrapper._callBackPath, f"{module}")
                         PCellWrapper._tcl.eval(f"source {modulePath}")
+
+                        if len(parameters) == 0:
+                            # load tech parameters
+                            for key, value in PCellWrapper._tech.getTechParams().items():
+                                parameters[key] = value
+
+                            tclDict = PCellWrapper._dict2TclDict(parameters)
+                            PCellWrapper._tcl.eval(f"setTechParameters {{{tclDict}}}")
+                            PCellWrapper._tcl.eval(f"setCniPythonPath \"{os.path.normpath(os.path.dirname(__file__))}\"")
 
                     callbackList = jsData["callbackDefinition"]["callbackList"]
                     for callback in callbackList:
                         for device in callback["devices"]:
                             PCellWrapper._callbackMap[device] = callback
-
-                parameters = {}
-                for key, value in PCellWrapper._tech.getTechParams().items():
-                    parameters[key] = value
-
-                tclDict = PCellWrapper._dict2TclDict(parameters)
-                PCellWrapper._tcl.eval(f"setTechParameters {{{tclDict}}}")
-                PCellWrapper._tcl.eval(f"setCniPythonPath \"{os.path.normpath(os.path.dirname(__file__))}\"")
 
             except Exception as exc:
                 raise Exception(f"Invalid Json syntax: '{exc}' in {callbacksDefPath}")
